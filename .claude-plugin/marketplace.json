@@ -8,7 +8,7 @@
     {
       "name": "sterling",
       "description": "Adopt, fix and upgrade Sterling, the Java 21+ Gradle quality gate, with your coding agent.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "category": "development",
       "keywords": [
         "java",
@@ -22,8 +22,8 @@
         "source": "git-subdir",
         "url": "https://github.com/balakmran/sterling.git",
         "path": "agent-plugins/sterling",
-        "ref": "v0.7.0",
-        "sha": "f4deef534d2b584652cfb6bf049e3bec758137b8"
+        "ref": "v0.8.0",
+        "sha": "c2518362ee44be329e9ce054d0bab1981413df49"
       }
     }
   ]
