@@ -10,6 +10,13 @@
     "spotbugs",
     "jacoco"
   ],
+  "author": {
+    "name": "Balakumaran Manoharan",
+    "url": "https://github.com/balakmran"
+  },
+  "homepage": "https://balakmran.github.io/sterling/",
+  "repository": "https://github.com/balakmran/sterling",
+  "license": "Apache-2.0",
   "repo": "balakmran/sterling",
   "path": "agent-plugins/sterling",
   "tag": "v0.8.0",

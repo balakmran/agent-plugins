@@ -4,9 +4,10 @@
 #   scripts/pin.sh <entry> <tag> <sha>
 #   scripts/pin.sh sterling v0.2.0 0123456789abcdef0123456789abcdef01234567
 #
-# Updates tag, sha and version in catalog/<entry>.json, and copies description
-# and keywords from the plugin's root plugin.json (Agent Plugins manifest) at
-# that sha, so the marketplace lists what the release ships. The catalog file
+# Updates tag, sha and version in catalog/<entry>.json, and copies description,
+# keywords, author, homepage, repository and license from the plugin's root
+# plugin.json (Agent Plugins manifest) at that sha, so the marketplace lists
+# what the release ships. The catalog file
 # must already exist. Needs jq, and gh with a token that can read the repo.
 set -euo pipefail
 
@@ -32,10 +33,14 @@ fetch_manifest "$(jq -r .repo "$file")" "$sha" "$(jq -r .path "$file")" "$manife
 check_manifest "$manifest" "$entry" "${tag#v}"
 check_claude_manifest "$(jq -r .repo "$file")" "$sha" "$(jq -r .path "$file")" "$entry" "${tag#v}"
 
-jq --arg tag "$tag" --arg sha "$sha" --arg version "${tag#v}" --slurpfile m "$manifest" '
+jq --arg tag "$tag" --arg sha "$sha" --arg version "${tag#v}" --slurpfile m "$manifest" \
+  --argjson fields "$MANIFEST_FIELDS" '
   .tag = $tag | .sha = $sha | .version = $version
   | .description = ($m[0].description // .description)
-  | .keywords = ($m[0].keywords // .keywords)' "$file" >"$tmp"
+  | .keywords = ($m[0].keywords // .keywords)
+  | reduce $fields[] as $k (.; .[$k] = $m[0][$k])
+  | {name, description, category, keywords, author, homepage, repository, license, repo, path, tag, sha, version}
+  | with_entries(select(.value != null))' "$file" >"$tmp"
 cat "$tmp" >"$file"
 
 "$ROOT/scripts/generate.sh"

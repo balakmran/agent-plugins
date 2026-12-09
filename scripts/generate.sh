@@ -40,10 +40,14 @@ write() {
         name: \$e.name,
         description: \$e.description,
         version: \$e.version,
+        author: \$e.author,
+        homepage: \$e.homepage,
+        repository: \$e.repository,
+        license: \$e.license,
         category: \$e.category,
         keywords: \$e.keywords,
         source: ($source_filter)
-      } ]
+      } | with_entries(select(.value != null)) ]
     }" >"$out"
 }
 

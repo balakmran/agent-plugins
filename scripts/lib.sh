@@ -103,6 +103,10 @@ check_claude_manifest() {
     || die "$file version '$got_version' must be absent or equal '$version': Claude Code uses it over the marketplace entry's"
 }
 
+# Fields pin.sh copies from the plugin's plugin.json when it has them; the
+# marketplace entries carry them so clients can show who publishes a plugin.
+MANIFEST_FIELDS='["author","homepage","repository","license"]'
+
 # Prints the catalog files, sorted, one per line.
 catalog_files() {
   find "$CATALOG_DIR" -maxdepth 1 -type f -name '*.json' 2>/dev/null | LC_ALL=C sort
@@ -122,8 +126,16 @@ check_catalog_file() {
   jq -e '.keywords | type == "array" and all(type == "string")' "$file" >/dev/null \
     || die "$file: 'keywords' must be an array of strings"
 
+  # Copied from plugin.json by pin.sh when it has them.
+  jq -e '(has("author") | not) or (.author | type == "object" and (.name | type == "string" and length > 0))' "$file" >/dev/null \
+    || die "$file: 'author' must be an object with a non-empty 'name'"
+  for key in homepage repository license; do
+    jq -e --arg k "$key" '(has($k) | not) or (.[$k] | type == "string" and length > 0)' "$file" >/dev/null \
+      || die "$file: '$key' must be a non-empty string when present"
+  done
+
   local extra
-  extra="$(jq -r 'keys - ["name","description","category","keywords","repo","path","tag","sha","version"] | join(", ")' "$file")"
+  extra="$(jq -r 'keys - ["name","description","category","keywords","author","homepage","repository","license","repo","path","tag","sha","version"] | join(", ")' "$file")"
   [[ -z "$extra" ]] || die "$file: unknown keys: $extra"
 
   local name repo path tag sha version
