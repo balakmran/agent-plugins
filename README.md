@@ -99,8 +99,9 @@ scripts/pin.sh <plugin> <tag> <sha>
 which reads the plugin's `plugin.json` at that commit and checks that its
 `$schema` is a supported Agent Plugins version, its `name` is the entry name
 and its `version` is the tag without `v`. It then sets `tag`, `sha` and
-`version` in `catalog/<plugin>.json`, copies `description` and `keywords`
-from `plugin.json`, and regenerates everything. The release job then pushes `pin/<plugin>-<tag>` and opens a PR here
+`version` in `catalog/<plugin>.json`, copies `description`, `keywords`,
+`author`, `homepage`, `repository` and `license` from `plugin.json` (the last
+four only when it has them), and regenerates everything. The release job then pushes `pin/<plugin>-<tag>` and opens a PR here
 with a GitHub App token, which starts CI. Merge the PR once CI passes.
 
 ### Adding a plugin
@@ -137,7 +138,9 @@ then pins it with `scripts/pin.sh`, which needs the file to exist.
   marketplace entry's. If it exists, its `name` must match, and its `version`
   must be left out or equal the tag's version. `pin.sh` and CI check this.
 - `description` and `keywords` are placeholders until the first pin, which
-  copies them from `plugin.json`.
+  copies them from `plugin.json`, along with `author`, `homepage`,
+  `repository` and `license`. Give `plugin.json` an `author`: without one,
+  Claude Code shows the plugin as by "Unknown developer".
 - Don't add a `policy`: Codex's defaults are right, and
   `claude plugin validate --strict` warns on it.
 

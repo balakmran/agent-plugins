@@ -9,6 +9,13 @@
       "name": "sterling",
       "description": "Adopt, fix and upgrade Sterling, the Java 21+ Gradle quality gate, with your coding agent.",
       "version": "0.8.0",
+      "author": {
+        "name": "Balakumaran Manoharan",
+        "url": "https://github.com/balakmran"
+      },
+      "homepage": "https://balakmran.github.io/sterling/",
+      "repository": "https://github.com/balakmran/sterling",
+      "license": "Apache-2.0",
       "category": "development",
       "keywords": [
         "java",

@@ -7,7 +7,8 @@
 #   scripts/check.sh remote     each pinned tag points at its sha, the plugin
 #                               path exists at that sha, and its plugin.json
 #                               conforms to Agent Plugins and matches the
-#                               catalog (needs gh, git, check-jsonschema)
+#                               catalog (description, keywords, author,
+#                               homepage, repository, license) (needs gh, git, check-jsonschema)
 set -euo pipefail
 
 # shellcheck source=scripts/lib.sh
@@ -105,10 +106,12 @@ check_remote() {
       -H "Accept: application/vnd.github.raw" >"$work/schema-$spec_version.json"
     check-jsonschema --schemafile "$work/schema-$spec_version.json" "$work/plugin.json" >/dev/null \
       || die "$name: plugin.json does not conform to Agent Plugins $spec_version"
-    jq -e --slurpfile m "$work/plugin.json" \
-      '.description == ($m[0].description // .description) and .keywords == ($m[0].keywords // .keywords)' \
+    jq -e --slurpfile m "$work/plugin.json" --argjson fields "$MANIFEST_FIELDS" '
+        .description == ($m[0].description // .description)
+        and .keywords == ($m[0].keywords // .keywords)
+        and (. as $e | all($fields[]; $e[.] == $m[0][.]))' \
       "$f" >/dev/null \
-      || die "$name: catalog description or keywords differ from plugin.json; rerun scripts/pin.sh"
+      || die "$name: catalog description, keywords, author, homepage, repository or license differ from plugin.json; rerun scripts/pin.sh"
     echo "$name: $tag = $sha, $path exists, plugin.json conforms to Agent Plugins $spec_version"
   done < <(catalog_files)
 }
