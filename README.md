@@ -1,15 +1,15 @@
 # balakmran agent plugins
 
-Agent plugins by balakmran: portable skills and tools for coding agents. One
-marketplace, named `balakmran`, works in Claude Code, GitHub Copilot CLI,
-Copilot in VS Code and Codex.
+This is a marketplace of portable skills and tools for coding agents. It's
+named `balakmran`, and it works in Claude Code, GitHub Copilot CLI, Copilot in
+VS Code, and Codex.
 
 Every plugin listed here is an [Agent Plugins](https://agent-plugins.org)
-package: a directory with a root `plugin.json` that declares its spec version
-in `$schema`. Each plugin lives in its own project's repository; this
-repository only points each agent at a released, pinned commit of it. The
-Agent Plugins spec defines the plugin package, not the marketplace, so the
-marketplace files below use each agent's own format.
+package, which is a directory with a root `plugin.json` that declares its spec
+version in `$schema`. The plugins live in their projects' repositories, and this
+one only points each agent at a pinned commit of a release. The Agent Plugins
+spec defines the plugin package but not the marketplace, so the marketplace
+files below use the format each agent expects.
 
 ## Plugins
 
@@ -23,7 +23,7 @@ marketplace files below use each agent's own format.
 
 ## Install
 
-Every command below installs for the current user only.
+These commands install the plugin for the current user only.
 
 ### Claude Code
 
@@ -59,7 +59,7 @@ Codex's IDE extension doesn't support plugins.
 
 ## Update
 
-Each agent caches the marketplace. Refresh it, then update the plugin.
+Each agent caches the marketplace, so refresh it before you update the plugin.
 
 | Agent | Commands |
 | --- | --- |
@@ -70,44 +70,50 @@ Each agent caches the marketplace. Refresh it, then update the plugin.
 
 ## How it works
 
-`catalog/<plugin>.json` is the source of truth: one file per plugin, holding
-its metadata and the released `tag`, `sha` and `version`.
-`scripts/generate.sh` writes two marketplace files from it, plus the plugin
-list above:
+Each plugin has a `catalog/<plugin>.json` file with its metadata and the
+released `tag`, `sha`, and `version`. From these files, `scripts/generate.sh`
+writes the plugin list above and two marketplace files:
 
 | File | Read by | Source type |
 | --- | --- | --- |
 | `.claude-plugin/marketplace.json` | Claude Code, Codex, VS Code | `git-subdir`: `url`, `path`, `ref`, `sha` |
 | `.github/plugin/marketplace.json` | Copilot CLI (VS Code may read it too) | `github`: `repo`, `path`, `ref`, `sha` |
 
-Copilot CLI has no `git-subdir` source, so it gets its own file, which it
-finds before `.claude-plugin/`. Every agent checks out the pinned `sha`.
+Copilot CLI doesn't support `git-subdir` sources, so it has a separate file,
+which it finds before the one in `.claude-plugin/`. Every agent checks out the
+pinned `sha`.
 
-These files must never exist, because an agent would read them instead of the
-two above: `marketplace.json` and `.plugin/marketplace.json` (Copilot), and
-`.agents/plugins/marketplace.json` or `.agents/plugins/api_marketplace.json`
-(Codex). CI fails if one appears.
+Don't add any of the files below, because an agent would read them instead of
+the two above. CI fails if one appears.
+
+- **Copilot:** `marketplace.json` or `.plugin/marketplace.json`
+- **Codex:** `.agents/plugins/marketplace.json` or
+  `.agents/plugins/api_marketplace.json`
 
 ### Releasing a plugin version
 
-The plugin's own release job calls
+The plugin's release job runs:
 
 ```bash
 scripts/pin.sh <plugin> <tag> <sha>
 ```
 
-which reads the plugin's `plugin.json` at that commit and checks that its
-`$schema` is a supported Agent Plugins version, its `name` is the entry name
-and its `version` is the tag without `v`. It then sets `tag`, `sha` and
-`version` in `catalog/<plugin>.json`, copies `description`, `keywords`,
-`author`, `homepage`, `repository` and `license` from `plugin.json` (the last
-four only when it has them), and regenerates everything. The release job then pushes `pin/<plugin>-<tag>` and opens a PR here
-with a GitHub App token, which starts CI. Merge the PR once CI passes.
+The script reads the plugin's `plugin.json` at that commit and checks three
+things: `$schema` is a supported Agent Plugins version, `name` matches the
+catalog entry, and `version` is the tag without the `v`.
+
+It then sets `tag`, `sha`, and `version` in `catalog/<plugin>.json`, and copies
+`description` and `keywords` from `plugin.json`, along with `author`,
+`homepage`, `repository`, and `license` if they're set. Finally, it regenerates
+the marketplace files and the plugin list.
+
+The release job pushes the result to `pin/<plugin>-<tag>` and opens a PR here.
+It uses a GitHub App token so that CI runs on the PR. Merge it once CI passes.
 
 ### Adding a plugin
 
-Add `catalog/<plugin>.json` in a PR, with `tag` `v0.0.0`, `version` `0.0.0`
-and `sha` set to forty zeros:
+Open a PR that adds `catalog/<plugin>.json`, with `tag` set to `v0.0.0`,
+`version` to `0.0.0`, and `sha` to forty zeros:
 
 ```json
 {
@@ -123,31 +129,30 @@ and `sha` set to forty zeros:
 }
 ```
 
-An all-zero `sha` means "not released yet": the entry stays out of both
-marketplace files, and CI skips its remote checks. The plugin's first release
-then pins it with `scripts/pin.sh`, which needs the file to exist.
+An all-zero `sha` means the plugin hasn't been released yet. The entry stays out
+of both marketplace files, and CI skips its remote checks. The plugin's first
+release pins it with `scripts/pin.sh`, which needs the file to exist.
 
-- `path` is the plugin root: it must hold a `plugin.json` that conforms to
-  Agent Plugins 1.0.0 or 1.1.0. Client manifests such as
-  `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json` can sit beside
-  it.
-- `name` must equal the file name and `plugin.json`'s `name` (Codex refuses
-  a mismatch), and follow the spec's name rules.
-- Claude Code doesn't read the root `plugin.json`; it reads
-  `.claude-plugin/plugin.json`, and that file's `version` wins over the
-  marketplace entry's. If it exists, its `name` must match, and its `version`
-  must be left out or equal the tag's version. `pin.sh` and CI check this.
-- `description` and `keywords` are placeholders until the first pin, which
-  copies them from `plugin.json`, along with `author`, `homepage`,
-  `repository` and `license`. Give `plugin.json` an `author`: without one,
-  Claude Code shows the plugin as by "Unknown developer".
-- Don't add a `policy`: Codex's defaults are right, and
-  `claude plugin validate --strict` warns on it.
+- `path` is the plugin's root directory. It must contain a `plugin.json` that
+  conforms to Agent Plugins 1.0.0 or 1.1.0, and it can also have client
+  manifests such as `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json`.
+- `name` must match the file name and the `name` in `plugin.json`, because Codex
+  refuses a mismatch. It must also follow the spec's name rules.
+- Claude Code reads `.claude-plugin/plugin.json`, not the root `plugin.json`, and
+  a `version` there overrides the one in the marketplace entry. If that file
+  exists, its `name` must match, and its `version` must be left out or equal the
+  tag's version. `pin.sh` and CI check this.
+- `description` and `keywords` are placeholders until the first pin, which copies
+  them from `plugin.json`, along with `author`, `homepage`, `repository`, and
+  `license`. Set an `author` in `plugin.json`, or Claude Code shows the plugin as
+  by "Unknown developer".
+- Don't add a `policy`. Codex's defaults are right, and
+  `claude plugin validate --strict` warns about it.
 
 ### Checks
 
-CI runs these on every pull request. They also run locally (needs `jq`,
-`git`, `gh`, `shellcheck`, `check-jsonschema` and the Claude Code CLI):
+CI runs these checks on every pull request. To run them locally, you need `jq`,
+`git`, `gh`, `shellcheck`, `check-jsonschema`, and the Claude Code CLI:
 
 ```bash
 scripts/generate.sh && git diff --exit-code
@@ -169,16 +174,16 @@ scripts/check.sh remote
 shellcheck scripts/*.sh
 ```
 
-`check.sh remote` checks, for each released entry, that the tag points at
-`sha`, that `path` exists there, and that its `plugin.json` validates against
-the official Agent Plugins schema for its `$schema` version and matches the
-catalog. The schemas come from the spec repository at a pinned commit
-(`SPEC_COMMIT` in `scripts/lib.sh`), because the `$schema` URLs aren't served.
+For each released entry, `check.sh remote` checks that the tag points at `sha`
+and that `path` exists there. It also checks that the entry's `plugin.json`
+matches the catalog and validates against the official Agent Plugins schema for
+its `$schema` version. The schemas come from a pinned commit of the spec
+repository (`SPEC_COMMIT` in `scripts/lib.sh`), because the `$schema` URLs aren't
+served.
 
-`check.sh validate` runs `claude plugin validate . --strict`. While the
-marketplace has no plugins, `--strict` would fail on the "Marketplace has no
-plugins defined" warning, so it then allows that one warning and nothing
-else.
+`check.sh validate` runs `claude plugin validate . --strict`. If the marketplace
+has no plugins, `--strict` would fail on the "Marketplace has no plugins defined"
+warning, so the script allows that one warning and nothing else.
 
 ## License
 
