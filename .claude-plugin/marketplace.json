@@ -7,8 +7,8 @@
   "plugins": [
     {
       "name": "sterling",
-      "description": "Add Sterling, the code-quality gate for Java 21+ Gradle builds, to a project, fix what it finds, upgrade it, and keep the Java your coding agent writes inside the gate.",
-      "version": "0.9.0",
+      "description": "Add Sterling, the code-quality gate for Java 21+ Gradle builds, to a project, fix its findings, bump vulnerable dependencies, upgrade Sterling, and help your coding agent write Java that passes the gate.",
+      "version": "0.10.0",
       "author": {
         "name": "Balakumaran Manoharan",
         "url": "https://github.com/balakmran"
@@ -32,8 +32,8 @@
         "source": "git-subdir",
         "url": "https://github.com/balakmran/sterling.git",
         "path": "agent-plugins/sterling",
-        "ref": "v0.9.0",
-        "sha": "beb5617524cdbbc10352d120baf44d3f7a74aae2"
+        "ref": "v0.10.0",
+        "sha": "f014f4879cc6c77b688e9379209a32729f4c0a34"
       }
     }
   ]
