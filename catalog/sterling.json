@@ -22,7 +22,7 @@
   "license": "Apache-2.0",
   "repo": "balakmran/sterling",
   "path": "agent-plugins/sterling",
-  "tag": "v0.10.0",
-  "sha": "f014f4879cc6c77b688e9379209a32729f4c0a34",
-  "version": "0.10.0"
+  "tag": "v0.11.0",
+  "sha": "5dc3de2138182c0ce43a8105ee10815afa310273",
+  "version": "0.11.0"
 }
