@@ -17,7 +17,7 @@ files below use the format each agent expects.
 
 | Plugin | Version | Description | Source |
 | --- | --- | --- | --- |
-| `sterling` | 0.11.0 | Add Sterling, the code-quality gate for Java 21+ Gradle builds, to a project, fix its findings, bump vulnerable dependencies, upgrade Sterling, and help your coding agent write Java that passes the gate. | [`balakmran/sterling/agent-plugins/sterling`](https://github.com/balakmran/sterling/tree/v0.11.0/agent-plugins/sterling) |
+| `sterling` | 0.12.0 | Add Sterling, the code-quality gate for Java 21+ Gradle builds, to a project, fix its findings, bump vulnerable dependencies, upgrade Sterling, and help your coding agent write Java that passes the gate. | [`balakmran/sterling/agent-plugins/sterling`](https://github.com/balakmran/sterling/tree/v0.12.0/agent-plugins/sterling) |
 
 <!-- plugins:end -->
 
